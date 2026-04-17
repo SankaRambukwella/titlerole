@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Film Credits - Main Title Sequence</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500&display=swap');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #000; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+    .editor { background: #0d1117; color: #c9d1d9; font-family: 'Fira Code', 'Courier New', monospace; font-size: 13.5px; line-height: 1.7; padding: 0 0 2rem; width: 100%; max-width: 1000px; }
+    .titlebar { background: #161b22; border-bottom: 1px solid #30363d; padding: 10px 16px; display: flex; align-items: center; gap: 10px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+    .dot-red { background: #ff5f56; }
+    .dot-yellow { background: #ffbd2e; }
+    .dot-green { background: #27c93f; }
+    .filename { color: #8b949e; font-size: 12px; margin-left: 6px; }
+    .tab { background: #0d1117; border: 1px solid #30363d; border-bottom: none; padding: 5px 14px; border-radius: 4px 4px 0 0; color: #c9d1d9; font-size: 12px; }
+    .code-area { padding: 20px 0; }
+    .line { display: flex; min-height: 23px; opacity: 0; }
+    .line.visible { opacity: 1; }
+    .ln { color: #3d444d; width: 48px; text-align: right; padding-right: 20px; flex-shrink: 0; user-select: none; font-size: 12px; padding-top: 1px; }
+    .code { padding-left: 4px; white-space: pre; flex: 1; }
+    .kw { color: #ff7b72; }
+    .var { color: #79c0ff; }
+    .str { color: #a5d6ff; }
+    .key { color: #7ee787; }
+    .comment { color: #8b949e; font-style: italic; }
+    .punc { color: #c9d1d9; }
+    .bracket { color: #e3b341; }
+    .fn { color: #d2a8ff; }
+    .cursor { display: inline-block; width: 2px; height: 14px; background: #58a6ff; vertical-align: middle; animation: blink 1.1s step-end infinite; margin-left: 1px; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+    .section-header { background: #161b22; border-top: 1px solid #21262d; border-bottom: 1px solid #21262d; padding: 4px 16px 4px 52px; color: #8b949e; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; margin: 2px 0; opacity: 0; }
+    .section-header.visible { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="editor">
+    <div class="titlebar">
+      <span class="dot dot-red"></span>
+      <span class="dot dot-yellow"></span>
+      <span class="dot dot-green"></span>
+      <span class="tab">film_credits.py</span>
+      <span class="filename">— main_title_sequence</span>
+    </div>
+
+    <div class="code-area" id="codeArea"></div>
+  </div>
+
+  <script>
+    const lines = [
+      { type: 'header', content: 'imports &amp; config' },
+      { ln: 1, html: '<span class="comment"># ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>' },
+      { ln: 2, html: '<span class="comment">#  MAIN TITLE SEQUENCE  ·  credits module</span>' },
+      { ln: 3, html: '<span class="comment"># ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</span>' },
+      { ln: 4, html: '' },
+      { ln: 5, html: '<span class="kw">from</span> <span class="var">cinema</span> <span class="kw">import</span> <span class="fn">TitleCard</span><span class="punc">, </span><span class="fn">CreditBlock</span>' },
+      { ln: 6, html: '<span class="kw">import</span> <span class="var">film.metadata</span> <span class="kw">as</span> <span class="var">meta</span>' },
+      { ln: 7, html: '' },
+      { type: 'header', content: 'title_roles list' },
+      { ln: 8, html: '<span class="var">Title_roles</span> <span class="punc">= [</span>' },
+      { ln: 9, html: '' },
+      { ln: 10, html: '    <span class="comment"># ── Entry 01 ──────────────────────────────</span>' },
+      { ln: 11, html: '    <span class="bracket">{</span>' },
+      { ln: 12, html: '        <span class="key">\'role\'</span>   <span class="punc">: </span><span class="str">\'Software Developer\'</span><span class="punc">,</span>' },
+      { ln: 13, html: '        <span class="key">\'name\'</span>   <span class="punc">: </span><span class="str">\'Ayu Samarasinghe\'</span><span class="punc">,</span>' },
+      { ln: 14, html: '        <span class="key">\'artist\'</span> <span class="punc">: </span><span class="str">\'Kasuni Kavindi Fernando\'</span>' },
+      { ln: 15, html: '    <span class="bracket">}</span><span class="punc">,</span>' },
+      { ln: 16, html: '' },
+      { ln: 17, html: '    <span class="comment"># ── Entry 02 ──────────────────────────────</span>' },
+      { ln: 18, html: '    <span class="bracket">{</span>' },
+      { ln: 19, html: '        <span class="key">\'role\'</span>   <span class="punc">: </span><span class="str">\'Robot\'</span><span class="punc">,</span>' },
+      { ln: 20, html: '        <span class="key">\'name\'</span>   <span class="punc">: </span><span class="str">\'Nishi\'</span><span class="punc">,</span>' },
+      { ln: 21, html: '        <span class="key">\'artist\'</span> <span class="punc">: </span><span class="str">\'Manoja Fernando\'</span>' },
+      { ln: 22, html: '    <span class="bracket">}</span><span class="punc">,</span>' },
+      { ln: 23, html: '' },
+      { ln: 24, html: '    <span class="comment"># ── Entry 03 ──────────────────────────────</span>' },
+      { ln: 25, html: '    <span class="bracket">{</span>' },
+      { ln: 26, html: '        <span class="key">\'role\'</span> <span class="punc">: </span><span class="str">\'Edit, VFx &amp; Colour Grading\'</span><span class="punc">,</span>' },
+      { ln: 27, html: '        <span class="key">\'name\'</span> <span class="punc">: </span><span class="str">\'Sumal Aluthwela @ Creative Cult\'</span>' },
+      { ln: 28, html: '    <span class="bracket">}</span><span class="punc">,</span>' },
+      { ln: 29, html: '' },
+      { ln: 30, html: '    <span class="comment"># ── Entry 04 ──────────────────────────────</span>' },
+      { ln: 31, html: '    <span class="bracket">{</span>' },
+      { ln: 32, html: '        <span class="key">\'role\'</span> <span class="punc">: </span><span class="str">\'Producer\'</span><span class="punc">,</span>' },
+      { ln: 33, html: '        <span class="key">\'name\'</span> <span class="punc">: </span><span class="str">\'Equate Sri Lanka\'</span>' },
+      { ln: 34, html: '    <span class="bracket">}</span><span class="punc">,</span>' },
+      { ln: 35, html: '' },
+      { ln: 36, html: '    <span class="comment"># ── Entry 05 ──────────────────────────────</span>' },
+      { ln: 37, html: '    <span class="bracket">{</span>' },
+      { ln: 38, html: '        <span class="key">\'role\'</span> <span class="punc">: </span><span class="str">\'Script, Coding Sequences,' },
+      { ln: 39, html: '<span class="str">                  Digital Architecture &amp; Director\'</span><span class="punc">,</span>' },
+      { ln: 40, html: '        <span class="key">\'name\'</span> <span class="punc">: </span><span class="str">\'Sanka Rambukwella\'</span>' },
+      { ln: 41, html: '    <span class="bracket">}</span>' },
+      { ln: 42, html: '' },
+      { ln: 43, html: '<span class="punc">]</span>' },
+      { ln: 44, html: '' },
+      { type: 'header', content: 'render function' },
+      { ln: 45, html: '<span class="kw">def</span> <span class="fn">render_title_card</span><span class="punc">(</span><span class="var">roles</span><span class="punc">: </span><span class="var">list</span><span class="punc">) </span><span class="kw">-></span><span class="punc"> </span><span class="var">TitleCard</span><span class="punc">:</span>' },
+      { ln: 46, html: '    <span class="str">"""</span>' },
+      { ln: 47, html: '    <span class="str">    Renders the opening title sequence.</span>' },
+      { ln: 48, html: '    <span class="str">    Each dict maps a crew role to its on-screen credit.</span>' },
+      { ln: 49, html: '    <span class="str">"""</span>' },
+      { ln: 50, html: '    <span class="kw">for</span> <span class="var">entry</span> <span class="kw">in</span> <span class="var">roles</span><span class="punc">:</span>' },
+      { ln: 51, html: '        <span class="fn">CreditBlock</span><span class="punc">(</span>' },
+      { ln: 52, html: '            <span class="var">role</span>   <span class="punc">= </span><span class="var">entry</span><span class="punc">[</span><span class="str">\'role\'</span><span class="punc">],</span>' },
+      { ln: 53, html: '            <span class="var">name</span>   <span class="punc">= </span><span class="var">entry</span><span class="punc">[</span><span class="str">\'name\'</span><span class="punc">],</span>' },
+      { ln: 54, html: '            <span class="var">artist</span> <span class="punc">= </span><span class="var">entry</span><span class="punc">.</span><span class="fn">get</span><span class="punc">(</span><span class="str">\'artist\'</span><span class="punc">, </span><span class="var">None</span><span class="punc">)</span>' },
+      { ln: 55, html: '        <span class="punc">).</span><span class="fn">display</span><span class="punc">()</span>' },
+      { ln: 56, html: '' },
+      { ln: 57, html: '    <span class="kw">return</span> <span class="fn">TitleCard</span><span class="punc">.</span><span class="fn">finalize</span><span class="punc">()</span>' },
+      { ln: 58, html: '' },
+      { type: 'header', content: 'entrypoint' },
+      { ln: 59, html: '<span class="kw">if</span> <span class="var">__name__</span> <span class="punc">== </span><span class="str">\'__main__\'</span><span class="punc">:</span>' },
+      { ln: 60, html: '    <span class="fn">render_title_card</span><span class="punc">(</span><span class="var">Title_roles</span><span class="punc">)</span>' },
+      { ln: 61, html: '' }
+    ];
+
+    const codeArea = document.getElementById('codeArea');
+    let currentLine = 0;
+    let currentChar = 0;
+    let currentElement = null;
+    let cursorElement = null;
+    const typingSpeed = 15; // milliseconds per character
+    const lineDelay = 50; // delay before starting next line
+
+    function createLineElement(line) {
+      if (line.type === 'header') {
+        const header = document.createElement('div');
+        header.className = 'section-header';
+        header.textContent = line.content;
+        return header;
+      } else {
+        const lineDiv = document.createElement('div');
+        lineDiv.className = 'line';
+        lineDiv.innerHTML = `<span class="ln">${line.ln}</span><span class="code"></span>`;
+        return lineDiv;
+      }
+    }
+
+    function typeCharacter() {
+      if (currentLine >= lines.length) {
+        if (cursorElement) {
+          cursorElement.remove();
+        }
+        return;
+      }
+
+      const line = lines[currentLine];
+
+      // Create line element if starting new line
+      if (currentChar === 0) {
+        currentElement = createLineElement(line);
+        codeArea.appendChild(currentElement);
+        currentElement.classList.add('visible');
+
+        // If it's a header, just show it and move to next line
+        if (line.type === 'header') {
+          currentLine++;
+          currentChar = 0;
+          setTimeout(typeCharacter, lineDelay);
+          return;
+        }
+      }
+
+      const codeSpan = currentElement.querySelector('.code');
+      const htmlContent = line.html || '';
+
+      if (currentChar < htmlContent.length) {
+        // Remove cursor if it exists
+        if (cursorElement) {
+          cursorElement.remove();
+        }
+
+        // Type character
+        const tempDiv = document.createElement('div');
+        tempDiv.innerHTML = htmlContent.substring(0, currentChar + 1);
+        codeSpan.innerHTML = tempDiv.innerHTML;
+
+        // Add cursor
+        cursorElement = document.createElement('span');
+        cursorElement.className = 'cursor';
+        codeSpan.appendChild(cursorElement);
+
+        currentChar++;
+        setTimeout(typeCharacter, typingSpeed);
+      } else {
+        // Line complete, move to next
+        if (cursorElement) {
+          cursorElement.remove();
+        }
+        currentLine++;
+        currentChar = 0;
+        setTimeout(typeCharacter, lineDelay);
+      }
+    }
+
+    // Start typing animation
+    setTimeout(typeCharacter, 500);
+  </script>
+</body>
+</html>
